@@ -1,0 +1,35 @@
+name: Lab_02 CI
+
+on: # Tells GitHub Actions when to start the workflow
+  pull_request: # Triggers the workflow when a pull request is opened or updated, among other PR events
+  workflow_dispatch: # Allows you to manually start the workflow from GitHub
+
+jobs: # Defines what the workflow actually does once it's triggered
+  validate: # Name of the job; this will appear in the GitHub Actions tab
+    runs-on: ubuntu-latest # Tells GitHub to use an Ubuntu Linux runner for this job
+
+    steps:
+      - uses: actions/checkout@v4 # Tells the runner to download a copy of the repository code
+
+      - uses: hashicorp/setup-terraform@v3 # Tells the runner to install and configure Terraform
+
+      - name: Format # Names this step in the job
+        # -chdir tells Terraform to switch to this directory
+        # fmt -check makes sure the Terraform files are properly formatted
+        # run tells GitHub Actions to execute a command
+        run: terraform -chdir=lab02 fmt -check
+
+      - name: Init (no backend) # Names this step Init
+        # Initializes the Terraform project
+        # -backend=false skips backend initialization so we don't
+        # need to worry about the Amazon S3 backend during this CI run
+        run: terraform -chdir=lab02 init -backend=false
+
+      - name: Validate
+        # Checks that Terraform is syntactically correct
+        # and internally consistent
+        run: terraform -chdir=lab02 validate
+
+      - name: Bash preflight
+        # Runs our Bash script to perform additional checks
+        run: bash lab02/check_lab.sh
